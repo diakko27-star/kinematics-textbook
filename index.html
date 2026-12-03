@@ -209,6 +209,28 @@ footer{padding-block:40px 60px;color:var(--muted);font-size:.85rem;text-align:ce
 .dots{display:inline-flex;gap:4px;vertical-align:middle}
 .dots i{width:10px;height:10px;border-radius:50%;background:var(--blue);display:inline-block}
 .dots i.o{background:transparent;border:1.5px solid var(--muted)}
+/* part III */
+.tool{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.tool input[type=text]{max-width:300px;letter-spacing:normal;font-family:var(--font);font-size:1rem}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.nums a{font-family:var(--mono);font-size:.8rem;min-width:34px;text-align:center;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none}
+.nums a:hover{border-color:var(--blue);color:var(--blue)}
+.nums a.done{background:color-mix(in srgb,var(--good) 16%,var(--surface));border-color:var(--good)}
+.tl{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.tc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0;scroll-margin-top:76px}
+.tc.done{border-color:var(--good)}
+.th{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.th h3{display:flex;gap:10px;align-items:baseline;font-size:1.1rem}
+.th h3 b{font-family:var(--mono);font-weight:500;color:var(--blue);font-size:.85rem}
+.tb{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.tb p,.tb li{max-width:72ch}
+.tb ul,.tb ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.tb .eq{white-space:normal;line-height:1.7}
+.tc.hide .tb{display:none}
+.tc .rev{display:none;margin-top:12px}
+.tc.hide .rev{display:inline-block}
+.tc mark{background:var(--sky-soft);color:inherit;border-radius:3px}
+.nores{padding:18px;text-align:center;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -230,7 +252,7 @@ footer{padding-block:40px 60px;color:var(--muted);font-size:.85rem;text-align:ce
     <div class="eyebrow">Интерактивный учебник · механика</div>
     <h1>Основы кинематики и теория механизмов</h1>
     <p class="lead">От материальной точки и координат до кривошипно-ползунного механизма. Каждую идею можно потрогать: двигайте точки, крутите углы и смотрите, как меняются формулы.</p>
-    <div class="row" style="margin-top:20px"><a class="btn" href="#s1">Начать с точки</a><a class="btn ghost" href="#s10">Сразу к механизму</a><a class="btn ghost" href="#p2">Углублённый курс</a></div>
+    <div class="row" style="margin-top:20px"><a class="btn" href="#s1">Начать с точки</a><a class="btn ghost" href="#s10">Сразу к механизму</a><a class="btn ghost" href="#p2">Углублённый курс</a><a class="btn ghost" href="#p3">Физика: 15 тем</a></div>
   </div>
   <div class="fig"><svg id="heroSvg" viewBox="0 0 520 230" role="img" aria-label="Вращающийся кривошипно-ползунный механизм"><rect class="bg" width="520" height="230"/><g id="heroG"></g></svg>
     <div class="figcap"><span>Кривошип 1 → шатун 2 → ползун 3</span><span>стойка 0</span></div></div>
@@ -716,6 +738,23 @@ footer{padding-block:40px 60px;color:var(--muted);font-size:.85rem;text-align:ce
       <div><small>угол давления</small><div class="eq">sin β = (<i>R</i>/<i>L</i>) sin φ</div></div>
     </div></div>
   <div class="card" style="max-width:720px;margin-inline:auto;width:100%"><div class="bar"><i id="q2bar"></i></div><div id="quiz2"></div></div>
+</section>
+
+
+<div class="banner" id="p3"><span class="tag">Часть III</span><h2>Физика: 15 тем для устной сдачи</h2>
+  <p>Короткие ответы и основные формулы. Читайте подряд, ищите по слову или проверяйте себя: в этом режиме ответ скрыт, пока вы не нажмёте кнопку.</p></div>
+
+<section class="sec" id="s20" data-nav="Физика" style="margin-top:28px;border-top:0">
+  <div class="sec-head"><span class="tag">Темы 1–15</span><h2>Шпаргалка по физике</h2></div>
+  <div class="card">
+    <div class="tool">
+      <input type="text" id="phq" placeholder="Поиск по темам и формулам" aria-label="Поиск по темам" autocomplete="off">
+      <div class="seg"><button class="chip on" id="phRead">Читать</button><button class="chip" id="phTest">Самопроверка</button></div>
+      <span class="note">Знаю: <b id="phCnt" style="color:var(--head)">0</b> из 15</span>
+    </div>
+    <div class="nums" id="phNums"></div>
+  </div>
+  <div class="tl" id="phlist"></div>
 </section>
 
 <footer>Основы кинематики и теории механизмов · интерактивный конспект</footer>
@@ -1423,6 +1462,87 @@ const Q2=[
  ['Что произойдёт с боковой силой на направляющую, если удлинить шатун?',['Уменьшится','Увеличится','Не изменится','Станет равной нулю в любом положении'],'Угол давления β уменьшается вместе с λ = R/L, а боковая сила пропорциональна sin β.'],
  ['Какое приближённое выражение даёт ускорение ползуна при постоянной ω?',['−ω²R (cos φ + λ cos 2φ)','−ωR sin φ','ω²R sin 2φ','Rω² (1 − λ)'],'Дважды продифференцировав приближённое выражение для s, получаем вторую гармонику λ cos 2φ.']
 ];
+
+/* ---------- part III: physics, 15 topics ---------- */
+(function(){
+  const sub=(a,b)=>`<i>${a}</i><sub>${b}</sub>`;
+  const F=(a,b)=>fr(a,b);
+  const T=[
+   {t:'Кинематика вращательного движения',
+    f:[`ω = ${F('<i>d</i>φ','<i>dt</i>')},&emsp; α = ${F('<i>dω</i>','<i>dt</i>')},&emsp; <i>v</i> = ω<i>r</i>`],
+    p:['При вращении вокруг неподвижной оси точки тела движутся по окружностям. Положение тела задаёт угол поворота φ, быстроту вращения — угловая скорость ω, а её изменение — угловое ускорение α.','Чем дальше точка от оси, тем больше её линейная скорость <i>v</i> при той же угловой скорости.','<span class="note">В теме 5 выше то же угловое ускорение обозначено ε.</span>']},
+   {t:'Законы Ньютона',
+    f:[`Σ<span class="vec"><i>F</i></span> = <i>m</i><span class="vec"><i>a</i></span>`],
+    ol:['<b>Первый закон.</b> В инерциальной системе отсчёта тело покоится или движется прямолинейно и равномерно, если равнодействующая сил равна нулю.','<b>Второй закон.</b> Ускорение тела направлено вдоль равнодействующей сил. Для тела постоянной массы Σ<i>F</i>⃗ = <i>m</i><i>a</i>⃗.','<b>Третий закон.</b> Два тела действуют друг на друга с равными по модулю и противоположными по направлению силами. Эти силы приложены к разным телам.']},
+   {t:'Динамика вращательного движения',
+    f:[`<i>M</i> = <i>Fd</i>,&emsp; Σ<i>M</i> = <i>I</i>α`],
+    p:['Вращение меняется под действием момента силы. Его модуль равен <i>M</i> = <i>Fd</i>, где <i>d</i> — плечо силы, то есть кратчайшее расстояние от оси до линии действия силы в плоской задаче.','Здесь <i>I</i> — момент инерции относительно оси. Чем дальше масса распределена от оси, тем труднее изменить скорость вращения. Поэтому дверь легче открыть, нажимая на ручку вдали от петель.']},
+   {t:'Работа и энергия',
+    f:[`<i>A</i> = <i>Fs</i> cos θ`,`${sub('E','k')} = ${F('<i>mv</i>²','2')},&emsp; ${sub('E','p')} = <i>mgh</i>`,`${sub('A','сум')} = Δ${sub('E','k')}`],
+    p:['Работа постоянной силы зависит от перемещения и угла θ между силой и перемещением.','<i>E</i><sub>k</sub> — кинетическая энергия, <i>E</i><sub>p</sub> — потенциальная энергия тела вблизи поверхности Земли. Суммарная работа всех сил равна изменению кинетической энергии. Работа и энергия измеряются в джоулях.']},
+   {t:'Импульс. Закон сохранения импульса',
+    f:[`<span class="vec"><i>p</i></span> = <i>m</i><span class="vec"><i>v</i></span>`,`Σ<span class="vec"><i>p</i></span><sub>до</sub> = Σ<span class="vec"><i>p</i></span><sub>после</sub>`],
+    p:['Импульс тела — векторная величина. Если суммарная внешняя сила равна нулю, полный импульс системы сохраняется.','В задачах на столкновение выбираем положительное направление оси и записываем скорости со знаками.']},
+   {t:'Закон Кулона',
+    f:[`<i>F</i> = <i>k</i> ${F('|<i>q</i><sub>1</sub><i>q</i><sub>2</sub>|','<i>r</i>²')},&emsp; <i>k</i> ≈ 9·10⁹ Н·м²/Кл²`],
+    p:['Модуль силы взаимодействия двух неподвижных точечных зарядов в вакууме равен <i>F</i> = <i>k</i>|<i>q</i><sub>1</sub><i>q</i><sub>2</sub>|/<i>r</i>².','Одноимённые заряды отталкиваются, разноимённые притягиваются. Если увеличить расстояние вдвое, сила уменьшится в четыре раза.']},
+   {t:'Постоянный ток',
+    f:[`<i>I</i> = ${F('Δ<i>q</i>','Δ<i>t</i>')},&emsp; <i>I</i> = ${F('<i>U</i>','<i>R</i>')}`],
+    p:['Электрический ток — упорядоченное движение заряженных частиц. У постоянного тока сила и направление со временем сохраняются.','Первая формула связывает силу тока с зарядом, прошедшим за время Δ<i>t</i>. Вторая — закон Ома для участка цепи с сопротивлением <i>R</i>.']},
+   {t:'Магнитное поле',
+    f:[`<i>F</i> = |<i>q</i>|<i>vB</i> sin θ`],
+    p:['Магнитное поле создают движущиеся заряды, электрические токи и магниты. Его характеризует вектор магнитной индукции <i>B</i>⃗, который измеряется в теслах. На заряд, движущийся в магнитном поле, действует магнитная составляющая силы Лоренца.','При движении вдоль линий поля сила равна нулю. При движении поперёк поля её модуль максимален.']},
+   {t:'Электромагнитная индукция',
+    f:[`Φ = <i>BS</i> cos θ,&emsp; ℰ = −${F('<i>d</i>Φ','<i>dt</i>')}`],
+    p:['При изменении магнитного потока через контур возникает ЭДС индукции. Если контур замкнут, возникает индукционный ток.','Для плоского контура в однородном поле θ — угол между <i>B</i>⃗ и нормалью к поверхности контура. Знак минус выражает правило Ленца: поле индукционного тока противодействует изменению магнитного потока.']},
+   {t:'Электромагнитные волны',
+    f:[`<i>c</i> = λν`],
+    p:['Электромагнитная волна — распространение переменных электрического и магнитного полей. В вакууме она движется со скоростью света <i>c</i> ≈ 3·10⁸ м/с.','Здесь λ — длина волны, ν — частота. Радиоволны, видимый свет и рентгеновское излучение относятся к электромагнитным волнам.']},
+   {t:'Законы геометрической оптики',
+    f:[`<i>n</i><sub>1</sub> sin θ<sub>1</sub> = <i>n</i><sub>2</sub> sin θ<sub>2</sub>`],
+    ul:['<b>Прямолинейное распространение.</b> В однородной прозрачной среде свет распространяется по прямой.','<b>Отражение.</b> Угол падения равен углу отражения.','<b>Преломление.</b> На границе двух сред выполняется закон Снеллиуса <i>n</i><sub>1</sub> sin θ<sub>1</sub> = <i>n</i><sub>2</sub> sin θ<sub>2</sub>.'],
+    p:['Углы падения, отражения и преломления отсчитывают от нормали к поверхности.']},
+   {t:'Элементы ядерной физики. Дефект массы',
+    f:[`Δ<i>m</i> = <i>Z</i>${sub('m','p')} + (<i>A</i> − <i>Z</i>)${sub('m','n')} − ${sub('m','ядра')}`,`${sub('E','св')} = Δ<i>m</i> <i>c</i>²`],
+    p:['Ядро состоит из протонов и нейтронов. <i>Z</i> — число протонов, <i>A</i> — общее число протонов и нейтронов, <i>A</i> − <i>Z</i> — число нейтронов. Дефект массы — разность между суммой масс свободных нуклонов и массой ядра.','Энергия связи <i>E</i><sub>св</sub> — энергия, необходимая, чтобы полностью разделить ядро на отдельные протоны и нейтроны.']},
+   {t:'Электрическое сопротивление',
+    f:[`<i>R</i> = ρ ${F('<i>l</i>','<i>S</i>')}`],
+    p:['Сопротивление <i>R</i> характеризует, насколько проводник препятствует току. Оно измеряется в омах. Формула верна для однородного проводника постоянного сечения: ρ — удельное сопротивление материала, <i>l</i> — длина проводника, <i>S</i> — площадь поперечного сечения.','При последовательном соединении сопротивления складываются, при параллельном складываются их обратные величины.']},
+   {t:'Электроёмкость. Конденсаторы',
+    f:[`<i>C</i> = ${F('|<i>q</i>|','<i>U</i>')},&emsp; <i>W</i> = ${F('<i>CU</i>²','2')}`],
+    p:['Конденсатор состоит из двух проводящих обкладок, разделённых диэлектриком. Электроёмкость показывает, какой по модулю заряд приобретает каждая обкладка при заданном напряжении.','<i>C</i> измеряется в фарадах, <i>W</i> — энергия заряженного конденсатора. При параллельном соединении ёмкости складываются, при последовательном складываются их обратные величины.']},
+   {t:'Правила Кирхгофа',
+    f:[`Σ${sub('I','вх')} = Σ${sub('I','вых')}`,`Σℰ = Σ<i>IR</i>`],
+    ol:['<b>Правило узлов.</b> Сумма токов, входящих в узел, равна сумме выходящих токов.','<b>Правило контуров.</b> В замкнутом контуре алгебраическая сумма ЭДС равна алгебраической сумме падений напряжения на сопротивлениях Σℰ = Σ<i>IR</i>.'],
+    p:['В задаче направления токов выбирают заранее. Если при расчёте ток получился отрицательным, он течёт в сторону, противоположную выбранной стрелке.']}
+  ];
+  const list=$('phlist'),done=new Set();let test=false;
+  const strip=h=>h.replace(/<[^>]+>/g,' ').replace(/&emsp;|&nbsp;/g,' ').toLowerCase();
+  list.innerHTML=T.map((d,i)=>{
+    const body=`<div class="tb">${d.f.map(x=>`<div class="eq c">${x}</div>`).join('')}${(d.ol?`<ol>${d.ol.map(x=>`<li>${x}</li>`).join('')}</ol>`:'')}${(d.ul?`<ul>${d.ul.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')}${(d.p||[]).map(x=>`<p>${x}</p>`).join('')}</div>`;
+    return `<article class="tc" id="ph${i+1}" data-i="${i}"><div class="th"><h3><b>${String(i+1).padStart(2,'0')}</b>${d.t}</h3><button class="btn ghost sm know" aria-pressed="false">Знаю</button></div>${body}<button class="btn sm rev">Показать ответ</button></article>`;
+  }).join('')+'<div class="nores" id="phNo" hidden>Ничего не найдено. Попробуйте другое слово.</div>';
+  $('phNums').innerHTML=T.map((d,i)=>`<a href="#ph${i+1}" title="${d.t}">${i+1}</a>`).join('');
+  const cards=[...list.querySelectorAll('.tc')],nums=[...$('phNums').children];
+  const index=T.map(d=>strip([d.t,...d.f,...(d.p||[]),...(d.ol||[]),...(d.ul||[])].join(' ')));
+  function applyMode(){cards.forEach(c=>c.classList.toggle('hide',test));$('phRead').classList.toggle('on',!test);$('phTest').classList.toggle('on',test);}
+  function filter(){
+    const q=$('phq').value.trim().toLowerCase();let n=0;
+    cards.forEach((c,i)=>{const ok=!q||index[i].includes(q)||String(i+1)===q;c.hidden=!ok;if(ok)n++;});
+    $('phNo').hidden=n>0;
+  }
+  function count(){$('phCnt').textContent=done.size;nums.forEach((a,i)=>a.classList.toggle('done',done.has(i)));}
+  $('phRead').addEventListener('click',()=>{test=false;applyMode();});
+  $('phTest').addEventListener('click',()=>{test=true;applyMode();});
+  $('phq').addEventListener('input',filter);
+  list.addEventListener('click',e=>{
+    const c=e.target.closest('.tc');if(!c)return;const i=+c.dataset.i;
+    if(e.target.closest('.rev')){c.classList.remove('hide');}
+    if(e.target.closest('.know')){const b=e.target.closest('.know'),on=!done.has(i);on?done.add(i):done.delete(i);c.classList.toggle('done',on);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ Знаю':'Знаю';count();}
+  });
+  nums.forEach(a=>a.addEventListener('click',e=>{const c=$(a.getAttribute('href').slice(1));if(c&&c.hidden){$('phq').value='';filter();}}));
+  applyMode();count();
+})();
 
 makeQuiz($('quiz'),$('qbar'),Q1,['Отличный результат: основы освоены.','Хороший результат. Повторите темы, где были ошибки.','Неплохо. Вернитесь к темам 6–10 и попробуйте снова.','Стоит перечитать разделы и пройти тест ещё раз.']);
 makeQuiz($('quiz2'),$('q2bar'),Q2,['Отличный результат: углублённый курс освоен.','Хороший результат. Перечитайте темы с ошибками.','Неплохо. Вернитесь к темам 13–18 и попробуйте снова.','Стоит пройти углублённые темы ещё раз.']);
